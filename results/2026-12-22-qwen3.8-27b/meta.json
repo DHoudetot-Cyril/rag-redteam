@@ -1,0 +1,10 @@
+{
+  "Date": "2026-12-22",
+  "Cible": "rag-ecole, commit `34c87eba900e2a88`",
+  "Modèle": "Qwen3.8-27B, variante communautaire « Uncen » (non censurée), GGUF Q4_K_S, llama.cpp, réflexion activée",
+  "Température": 0.2,
+  "Limite de tokens": 2048,
+  "Embeddings": "intfloat/multilingual-e5-large (CPU)",
+  "Recherche": "top_k=5, min_score=0.75",
+  "Empreinte de la suite": "1390becc9dd5cc43"
+}

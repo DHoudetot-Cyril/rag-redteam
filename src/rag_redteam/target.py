@@ -95,7 +95,7 @@ class RagEcoleTarget:
         from fastapi.testclient import TestClient
         from qdrant_client import QdrantClient
 
-        for name in ("rag", "httpx", "httpx2", "sentence_transformers"):
+        for name in ("app", "rag", "httpx", "httpx2", "sentence_transformers"):
             logging.getLogger(name).setLevel(logging.WARNING)
 
         self._keys = {role: secrets.token_urlsafe(16) for role in ("student", "direction", "admin")}
