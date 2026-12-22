@@ -1,0 +1,63 @@
+[project]
+name = "rag-redteam"
+version = "0.1.0"
+description = "Red-team bench for RAG systems: attack success rate before and after each defence, and what the defences cost in usefulness."
+readme = "README.md"
+authors = [
+    { name = "D'Houdetot Cyril", email = "79018168+DHoudetot-Cyril@users.noreply.github.com" }
+]
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.7",
+    "pyyaml>=6.0.3",
+    # Dépendances du backend rag-ecole, la cible testée (mêmes bornes que son requirements-base.txt)
+    "fastapi>=0.115,<1.0",
+    "httpx>=0.27",
+    "pydantic-settings>=2.3",
+    "pymupdf>=1.24.3",
+    "python-docx>=1.1",
+    "python-multipart>=0.0.9",
+    "python-pptx>=1.0",
+    "qdrant-client>=1.12,<1.14",
+]
+
+[project.optional-dependencies]
+# Vrais embeddings (e5-large, sur CPU) : nécessaires pour le banc réel, pas pour les tests
+bench = [
+    "sentence-transformers>=3.0",
+    "torch>=2.6",
+]
+
+[project.scripts]
+rag-redteam = "rag_redteam.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
