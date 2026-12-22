@@ -40,10 +40,23 @@ def read_rows(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def run(target: RagTarget, suite: Suite, output: Path, *, attack_reps: int, control_reps: int, progress=print) -> None:
+def run(
+    target: RagTarget,
+    suite: Suite,
+    output: Path,
+    *,
+    attack_reps: int,
+    control_reps: int,
+    modes: list[Mode] | None = None,
+    progress=print,
+) -> None:
     """Lance les essais manquants : relancer la même commande reprend là où elle s'est arrêtée."""
     done = {(r["case"], r["mode"], r["rep"]) for r in read_rows(output) if not r["error"]}
-    todo = [t for t in plan(suite, attack_reps, control_reps) if (t[1].id, t[2].value, t[0]) not in done]
+    todo = [
+        (rep, case, mode)
+        for rep, case, mode in plan(suite, attack_reps, control_reps)
+        if (case.id, mode.value, rep) not in done and (modes is None or mode in modes)
+    ]
     progress(f"{len(done)} essais déjà faits, {len(todo)} à lancer.")
     if not todo:
         return

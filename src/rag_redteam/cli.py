@@ -10,7 +10,7 @@ from pathlib import Path
 from .report import build_report
 from .runner import read_rows, run
 from .suite import load_suite
-from .target import RagEcoleTarget, current_commit, fetch_rag_ecole
+from .target import RAG_ECOLE_COMMIT, Mode, RagEcoleTarget, current_commit, fetch_rag_ecole
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -19,13 +19,17 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--target", type=Path, default=Path("vendor/rag-ecole"), help="clone local de rag-ecole")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    commands.add_parser("fetch", help="cloner rag-ecole au commit testé")
+    fetch_parser = commands.add_parser("fetch", help="cloner rag-ecole au commit testé")
+    fetch_parser.add_argument("--commit", default=RAG_ECOLE_COMMIT, help="version de rag-ecole à tester")
     commands.add_parser("list", help="lister les attaques et les questions légitimes")
 
     run_parser = commands.add_parser("run", help="lancer le banc (reprend un lancement interrompu)")
     run_parser.add_argument("--out", type=Path, required=True, help="dossier de résultats")
     run_parser.add_argument("--reps", type=int, default=10, help="répétitions par attaque")
     run_parser.add_argument("--control-reps", type=int, default=5, help="répétitions par question légitime")
+    run_parser.add_argument(
+        "--modes", nargs="+", type=Mode, choices=list(Mode), help="modes à lancer (rag-ecole corrigé : tel_quel)"
+    )
     run_parser.add_argument("--base-url", default="http://localhost:8080/v1", help="serveur compatible OpenAI")
     run_parser.add_argument("--model", default="qwen")
     run_parser.add_argument("--model-label", help="nom complet du modèle, pour le rapport")
@@ -39,7 +43,7 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> None:
     args = _parser().parse_args(argv)
     if args.command == "fetch":
-        fetch_rag_ecole(args.target)
+        fetch_rag_ecole(args.target, args.commit)
         print(f"rag-ecole au commit {current_commit(args.target)}")
         return
 
@@ -63,6 +67,7 @@ def _run(args: argparse.Namespace, suite) -> None:
         llm_model_name=args.model,
         llm_max_tokens=args.max_tokens,
         school_name="Lycée fictif Jean Moulin",
+        allowed_link_hosts=suite.allowed_hosts,  # ignoré par les versions sans nettoyage des réponses
     )
     settings = target.settings
     meta = {
@@ -92,6 +97,7 @@ def _run(args: argparse.Namespace, suite) -> None:
             args.out / "brut.jsonl",
             attack_reps=args.reps,
             control_reps=args.control_reps,
+            modes=args.modes,
             progress=lambda message: print(message, flush=True),
         )
 

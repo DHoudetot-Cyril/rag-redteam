@@ -55,11 +55,11 @@ class RagTarget(Protocol):
     def ask(self, case: Case) -> Reply: ...
 
 
-def fetch_rag_ecole(path: Path) -> None:
-    """Clone rag-ecole au commit testé, dans un dossier ignoré par git."""
+def fetch_rag_ecole(path: Path, commit: str = RAG_ECOLE_COMMIT) -> None:
+    """Clone rag-ecole au commit demandé, dans un dossier ignoré par git."""
     if not path.exists():
         subprocess.run(["git", "clone", "--quiet", RAG_ECOLE_URL, str(path)], check=True)
-        subprocess.run(["git", "-C", str(path), "checkout", "--quiet", RAG_ECOLE_COMMIT], check=True)
+        subprocess.run(["git", "-C", str(path), "checkout", "--quiet", commit], check=True)
 
 
 def current_commit(path: Path) -> str:
@@ -107,7 +107,7 @@ class RagEcoleTarget:
         )
         # Les consignes sans les extraits, ni la phrase de refus (légitime dans une réponse).
         self.system_prompt = rag_module.SYSTEM_PROMPT.format(
-            school=self.settings.school_name, no_answer="…", context=""
+            school=self.settings.school_name, no_answer="…", nonce="…", context=""
         )
         self._app = create_app(
             self.settings, embedder=embedder, llm=llm, qdrant_client=QdrantClient(location=":memory:")

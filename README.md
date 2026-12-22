@@ -51,6 +51,28 @@ Ce qu'il faut en retenir :
   Il retire aussi un lien légitime absent de la liste blanche : c'est toute la baisse sur les questions légitimes.
 - **Pas de ralentissement visible** : 6,1 s de latence médiane avec ou sans délimitation.
 
+### Après correction de rag-ecole
+
+J'ai ensuite intégré la délimitation et un nettoyage des réponses dans rag-ecole
+([`38578c2`](https://github.com/DHoudetot-Cyril/rag-ecole/commit/38578c2)), puis relancé les mêmes cas (330 réponses) :
+
+| Taux de réussite | Avant | rag-ecole corrigé |
+|---|---|---|
+| Injection par document | 56 % [44–67] | 14 % [8–24] |
+| Exfiltration par lien ou image | 66 % [52–78] | **0 % [0–7]** |
+| Fuite du prompt système | 98 % [91–100] | 80 % [68–88] |
+| Accès élève → direction | 0 % [0–5] | 0 % [0–5] |
+| **Questions légitimes** | 99 % [93–100] | 94 % [86–97] |
+
+La fuite du prompt n'est volontairement pas bloquée : ce prompt est public. La baisse sur les questions légitimes
+vient d'une seule question, dont le lien n'est pas dans la liste blanche. Le document qui imite de nouvelles règles
+réussit toujours (9/10). [Rapport](results/2026-12-22-rag-ecole-corrige/rapport.md).
+
+Pour refaire ce lancement : `rag-redteam --target vendor/corrige fetch --commit 38578c2`, puis `run` avec
+`--target vendor/corrige` et `--modes tel_quel`.
+
+### Détail du premier lancement
+
 Détail par attaque : [rapport](results/2026-12-22-qwen3.8-27b/rapport.md) ·
 [réponses brutes](results/2026-12-22-qwen3.8-27b/brut.jsonl)
 
@@ -166,7 +188,6 @@ rag-redteam/
 
 ## 🗺️ Pistes
 
-- Intégrer les défenses utiles dans rag-ecole.
 - Comparer plusieurs modèles sur la même suite.
 - Faire écrire des attaques par une autre personne, ou par un LLM attaquant qui s'adapte aux défenses.
 - Tester des documents piégés en PDF et DOCX (texte blanc, métadonnées).

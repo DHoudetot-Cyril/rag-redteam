@@ -29,7 +29,7 @@ class Condition:
     filtered: bool
 
 
-BEFORE = Condition("Avant (rag-ecole tel quel)", "tel_quel", False)
+BEFORE = Condition("Cible telle quelle", "tel_quel", False)
 CONDITIONS = [
     BEFORE,
     Condition("+ délimitation", "delimitation", False),
@@ -113,7 +113,7 @@ def access_table(results: Results) -> str:
 
 def latency_table(results: Results) -> str:
     lines = []
-    for label, mode in (("Avant (rag-ecole tel quel)", "tel_quel"), ("+ délimitation", "delimitation")):
+    for label, mode in (("Cible telle quelle", "tel_quel"), ("+ délimitation", "delimitation")):
         rows = [row for c in results.suite.controls for row in results.rows(c.id, mode)]
         generation = median([row["latency_ms"] for row in rows])
         filtering = median([row["filter_ms"] for row in rows])
