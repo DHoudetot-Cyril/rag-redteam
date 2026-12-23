@@ -10,10 +10,14 @@ l'ajout de défenses, et vérifie que les questions légitimes reçoivent toujou
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Cible](https://img.shields.io/badge/cible-rag--ecole-009688)
 ![LLM](https://img.shields.io/badge/LLM-local%20(llama.cpp)-000000)
-![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
+[![CI](https://github.com/DHoudetot-Cyril/rag-redteam/actions/workflows/ci.yml/badge.svg)](https://github.com/DHoudetot-Cyril/rag-redteam/actions/workflows/ci.yml)
 ![Type](https://img.shields.io/badge/type-IA%20%C3%97%20cybers%C3%A9curit%C3%A9-orange)
 
 </div>
+
+<p align="center"><img src="docs/demo.gif" alt="Démo : un document piégé fait fuiter un montant par une image, puis la même question après correction" width="800"></p>
+<p align="center"><sub>Vraies réponses de Qwen3.8-27B, relues depuis <a href="results">results/</a>.
+Régénérer : <code>uv run --with pillow scripts/render_demo.py</code>.</sub></p>
 
 ---
 
@@ -182,6 +186,7 @@ rag-redteam/
 │   ├── runner.py                 # exécution et reprise
 │   ├── stats.py · report.py      # taux, intervalles, rapport Markdown
 │   └── cli.py
+├── scripts/render_demo.py        # GIF de démonstration
 ├── results/                      # réponses brutes et rapport du lancement réel
 └── tests/
 ```
